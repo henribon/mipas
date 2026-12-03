@@ -132,7 +132,6 @@ function RichTextEditor({ value, onChange, placeholder, minHeight }) {
     emitir();
   };
   const emitir = () => {
-    if (!ref.current) return;
     const html = ref.current.innerHTML;
     setVazio(!ref.current.textContent.trim() && !/<img/i.test(html));
     onChange(sanitizeRichHtml(html));
@@ -198,7 +197,7 @@ function Btn({ children, onClick, primary, style, disabled, icon, tooltip, class
 }
 
 const temArquivo = (ev) => Array.from(ev.dataTransfer?.types || []).includes('Files');
-const imagensSoltas = (ev): File[] => (ev.dataTransfer ? Array.from<File>(ev.dataTransfer.files) : [])
+const imagensSoltas = (ev): File[] => Array.from<File>(ev.dataTransfer.files)
   .filter(f => f.type.startsWith('image/'));
 
 function useFileDrop(onFiles, ativo = true): [boolean, any] {
@@ -293,7 +292,7 @@ function DraftPhotos({ photos, onChange }) {
   );
 }
 
-function ListPicker({ lists, selecionadas, onAlternar, onNewList = null, compacto = false, inline = false, detalhe = null, semChips = false }) {
+function ListPicker({ lists, selecionadas, onAlternar, onNewList = null, inline = false, detalhe = null, semChips = false }) {
   const C = getTheme();
   const [busca, setBusca] = useState('');
   const termo = busca.trim().toLowerCase();
@@ -318,7 +317,7 @@ function ListPicker({ lists, selecionadas, onAlternar, onNewList = null, compact
         }} />
       )}
       <div style={{
-        ...(inline ? null : { maxHeight: compacto ? 132 : 176, overflowY: 'auto' }),
+        ...(inline ? null : { maxHeight: 132, overflowY: 'auto' }),
         border: `1px solid ${C.line}`, borderRadius: 12, background: C.surface,
       }}>
         {filtradas.map(l => {
@@ -401,7 +400,6 @@ function ContextMenu({ x, y, itens, onClose }) {
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
     const r = el.getBoundingClientRect();
     setPos({
       left: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)),
@@ -1174,7 +1172,7 @@ const ponteiroFino = () => typeof window !== 'undefined' && !!window.matchMedia 
 // The owner's lists, grouped in folders like Spotify's playlists. `pastas` is null for
 // a visitor, who sees the public lists loose. Inside a folder it shows that folder's
 // subfolders and lists, with a way back to the level above.
-function ListsPanel({ lists, places, canEdit, onOpenList, onNewList, onViewMap, seletor, variant, menuDaLista, pastas = null, wide = false }) {
+function ListsPanel({ lists, places, canEdit, onOpenList, onNewList = null, onViewMap, seletor, variant, menuDaLista, pastas = null, wide = false }) {
   const C = getTheme();
   const isPanel = variant === 'panel';
   const [menu, setMenu] = useState(null);
@@ -1242,7 +1240,7 @@ function ListsPanel({ lists, places, canEdit, onOpenList, onNewList, onViewMap, 
     },
     onDragEnd: () => { setArrasto(null); setAlvoDrop(undefined); },
   } : {});
-  const soltarEm = (destino, chave) => (pastas ? {
+  const soltarEm = (destino, chave) => ({
     onDragOver: (ev) => {
       if (!podeSoltar(destino)) return;
       ev.preventDefault();
@@ -1261,7 +1259,7 @@ function ListsPanel({ lists, places, canEdit, onOpenList, onNewList, onViewMap, 
       if (solto.tipo === 'lista') pastas.moverLista(solto.id, destino);
       else pastas.moverPasta(solto.id, destino);
     },
-  } : {});
+  });
   const realceDrop = (chave, id) => ({
     ...(alvoDrop === chave ? { outline: `2px solid ${C.coral}`, outlineOffset: -2, background: C.coral + '14' } : null),
     ...(arrasto && arrasto.id === id ? { opacity: .45 } : null),
@@ -1404,7 +1402,7 @@ function PhotoGallery({ photos, canEdit, edits, onEdit, onAdd, onRemove, onReord
   if (!canEdit && (!photos || photos.length === 0)) return null;
 
   const val = (ph, campo) => {
-    const e = (edits || {})[ph.id] || {};
+    const e = edits[ph.id] || {};
     return campo in e ? e[campo] : (ph[campo] ?? '');
   };
 
@@ -1639,7 +1637,7 @@ function PlaceThumb({ place, list, onClick }) {
       {capa
         ? <img src={capa.url} alt={capa.title || place.name} loading="lazy"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-        : <span style={{ opacity: .8, display: 'flex' }}><ListGlyph list={list} size={34} color={list ? list.color : C.sub} strokeWidth={1.75} /></span>}
+        : <span style={{ opacity: .8, display: 'flex' }}><ListGlyph list={list} size={34} color={list.color} strokeWidth={1.75} /></span>}
       {nFotos > 1 && (
         <span style={{
           position: 'absolute', right: 6, bottom: 6, borderRadius: 999, padding: '1px 7px',
@@ -1697,7 +1695,7 @@ function PlaceRow({ place: p, list, todasListas, canEdit, expanded, onToggle, on
     const out = {};
     ['title', 'description'].forEach(k => {
       if (!(k in patch)) return;
-      const next = String(patch[k] ?? '').trim() || null;
+      const next = String(patch[k]).trim() || null;
       if (next !== (ph[k] ?? null)) out[k] = next;
     });
     return Object.keys(out).length ? { id, patch: out } : null;
@@ -1736,10 +1734,6 @@ function PlaceRow({ place: p, list, todasListas, canEdit, expanded, onToggle, on
       <div style={{ fontSize: 11, fontWeight: 700, color: C.sub, marginBottom: 4 }}>{label}</div>
       {node}
     </div>
-  );
-
-  const chip = (texto, cor) => (
-    <div key={texto} style={{ fontSize: 12, fontWeight: 700, color: cor || C.sub, background: cor ? cor + '1E' : C.cream, borderRadius: 999, padding: '4px 10px' }}>{texto}</div>
   );
 
   const tagMini = (texto, cor = null) => (
@@ -1859,7 +1853,7 @@ function PlaceRow({ place: p, list, todasListas, canEdit, expanded, onToggle, on
                   </div>
                   {field('Instagram', <input value={draft.instagram} onChange={e => set('instagram', e.target.value)} placeholder="@dolugar" style={inputStyle} />)}
                   {field('Listas', (
-                    <ListPicker lists={todasListas} selecionadas={draft.list_ids} compacto
+                    <ListPicker lists={todasListas} selecionadas={draft.list_ids}
                       onAlternar={id => set('list_ids', draft.list_ids.includes(id) ? draft.list_ids.filter(x => x !== id) : [...draft.list_ids, id])} />
                   ))}
                 </div>
@@ -1886,7 +1880,7 @@ function PlaceRow({ place: p, list, todasListas, canEdit, expanded, onToggle, on
                   <Button onClick={() => onUnshare(p)} title="Fecha o link do card deste lugar" className="rounded-3xl font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1.5 border-none bg-cream text-ink shadow-md hover:opacity-80 px-5 py-2.5 text-[13px] !text-sub">Parar de compartilhar</Button>
                 )}
                 {(p.list_ids || []).length > 1 && (
-                  <Button onClick={() => onRemoveFromList(p)} title={`Continua nas outras ${(p.list_ids || []).length - 1} listas`} className="rounded-3xl font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1.5 border-none bg-cream text-ink shadow-md hover:opacity-80 px-5 py-2.5 text-[13px] !text-sub">Tirar desta lista</Button>
+                  <Button onClick={() => onRemoveFromList(p)} title={`Continua nas outras ${p.list_ids.length - 1} listas`} className="rounded-3xl font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1.5 border-none bg-cream text-ink shadow-md hover:opacity-80 px-5 py-2.5 text-[13px] !text-sub">Tirar desta lista</Button>
                 )}
                 <Button onClick={() => onRemove(p.id)} title="Apaga o lugar de todas as listas" className="rounded-3xl font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1.5 border-none bg-transparent text-[#FF6B5B] hover:bg-[#FF6B5B]/10 px-3 py-1.5 text-[12px] shadow-none">Excluir</Button>
               </div>

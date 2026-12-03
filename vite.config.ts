@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from 'path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -40,6 +41,19 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-dom/client', 'framer-motion'],
+  },
+  // Tests run in jsdom. Every line, branch and function of src/ must be covered:
+  // `npm run test:coverage` fails below 100%.
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.{ts,tsx}'],
+    setupFiles: ['./tests/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text', 'html', 'json-summary'],
+      thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
+    },
   },
   build: {
     outDir: 'docs',

@@ -145,7 +145,7 @@ export function fitPlaces(map: L.Map, places: any[], cardHeight = 60, zoomMaximo
   map.flyToBounds(L.latLngBounds(pontos), {
     paddingTopLeft: [50, 90],
     paddingBottomRight: [50, cardHeight],
-    maxZoom: 16,
+    maxZoom: zoomMaximo,
     duration: .7,
   });
 }

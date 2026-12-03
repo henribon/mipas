@@ -44,7 +44,7 @@ export function PlaceSharePage({ placeId }: { placeId: string }) {
         data.signMissingPhotoUrls([place])
           .then(urls => {
             if (cancelled || !urls) return;
-            setLoad(cur => (cur.status === 'ready' ? { status: 'ready', place: data.applyPhotoUrls([cur.place], urls)[0] } : cur));
+            setLoad({ status: 'ready', place: data.applyPhotoUrls([place], urls)[0] });
           })
           .catch(e => console.error('[Mipas] não deu pra assinar URLs de foto:', e));
       })
@@ -224,7 +224,6 @@ function PhotoCarousel({ photos, name }) {
 
   const go = (i) => {
     const el = track.current;
-    if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   };
 

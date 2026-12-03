@@ -65,17 +65,17 @@ export function useMipasMap({
     const m = mapa.initMap(mapRef.current, setInitialView);
     leafRef.current = m;
     m.on('click', onCliqueNoMapa);
-    setTimeout(() => m.invalidateSize(), 300);
-    return () => { m.remove(); };
+    invalidarTamanho(300);
+    // Pending timers check leafRef, so none of them touches a map that is already gone.
+    return () => { m.remove(); leafRef.current = null; };
   }, []);
 
   useEffect(() => {
-    if (leafRef.current) setTimeout(() => leafRef.current.invalidateSize(), 250);
+    invalidarTamanho(250);
   }, [isDesktop]);
 
   useEffect(() => {
     const m = leafRef.current;
-    if (!m) return;
     mapa.syncMarkers(m, markersRef, visiblePlaces, lists, (p) => {
       if (itineraryOpen) { onEscolherParada(p); return; }
       onAbrirLugar(p);
@@ -113,7 +113,6 @@ export function useMipasMap({
   useEffect(() => {
     if (!sharedMode || places.length === 0) return;
     const m = leafRef.current;
-    if (!m) return;
     const first = places[0];
     if (sharedPlaceShown.current === first.id) return;
     sharedPlaceShown.current = first.id;
@@ -122,7 +121,6 @@ export function useMipasMap({
 
   useEffect(() => {
     const m = leafRef.current;
-    if (!m) return;
     mapa.clearRoute(routeLayerRef);
     setRoute(null);
     const place = places.find(p => p.id === routePlaceId);
@@ -146,7 +144,6 @@ export function useMipasMap({
 
   useEffect(() => {
     const m = leafRef.current;
-    if (!m) return;
     mapa.clearRoute(itineraryLayerRef);
     setItinerary(null);
     if (!itineraryOpen) return;

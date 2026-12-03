@@ -10,3 +10,6 @@ tsconfig.tsbuildinfo
 
 ### VS Code ###
 .vscode/
+
+### Test coverage ###
+coverage
