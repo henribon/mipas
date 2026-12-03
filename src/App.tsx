@@ -288,7 +288,7 @@ export default function App() {
     const valor = !list[campo];
     const antes = lists;
     setLists(ls => ls.map(l => (l.id === list.id ? { ...l, [campo]: valor } : l)));
-    if (campo === (canEdit ? 'hidden_for_owner' : 'hidden_for_visitor')) {
+    if (campo === 'hidden_for_owner') {
       setHiddenListIds(ids => (valor
         ? (ids.includes(list.id) ? ids : [...ids, list.id])
         : ids.filter(id => id !== list.id)));
@@ -429,7 +429,7 @@ export default function App() {
 
   const removePlace = async (id) => {
     const lugar = places.find(p => p.id === id);
-    const nListas = (lugar?.list_ids || []).length;
+    const nListas = lugar.list_ids.length;
     const aviso = nListas > 1
       ? `Excluir esse lugar? Ele sai das ${nListas} listas em que está.`
       : 'Excluir esse lugar?';
@@ -682,11 +682,10 @@ export default function App() {
           places={places}
           canEdit={canEdit}
           onOpenList={setOpenListId}
-          onNewList={() => { setNewListFolderId(null); setNewListOpen(true); }}
           menuDaLista={canEdit ? menuDaLista : null}
           pastas={pastas}
           onViewMap={showMap}
-          seletor={canEdit ? <Dropdown valor={tab === 'wish' ? 'wish' : 'lists'} opcoes={[{ valor: 'lists', rotulo: 'Minhas listas' }, { valor: 'wish', rotulo: 'Quero ir' }]} onEscolher={setTab} /> : null}
+          seletor={canEdit ? <Dropdown valor="lists" opcoes={[{ valor: 'lists', rotulo: 'Minhas listas' }, { valor: 'wish', rotulo: 'Quero ir' }]} onEscolher={setTab} /> : null}
           variant="overlay"
         />
       )}
@@ -699,7 +698,7 @@ export default function App() {
           onFui={marcarFui}
           onRemove={removeWish}
           onViewMap={showMap}
-          seletor={canEdit ? <Dropdown valor={tab === 'wish' ? 'wish' : 'lists'} opcoes={[{ valor: 'lists', rotulo: 'Minhas listas' }, { valor: 'wish', rotulo: 'Quero ir' }]} onEscolher={setTab} /> : null}
+          seletor={<Dropdown valor="wish" opcoes={[{ valor: 'lists', rotulo: 'Minhas listas' }, { valor: 'wish', rotulo: 'Quero ir' }]} onEscolher={setTab} />}
           variant="overlay"
         />
       )}
@@ -898,7 +897,6 @@ export default function App() {
             places={places}
             canEdit={canEdit}
             onOpenList={setOpenListId}
-            onNewList={() => { setNewListFolderId(null); setNewListOpen(true); }}
             menuDaLista={canEdit ? menuDaLista : null}
             pastas={pastas}
             variant="panel"
